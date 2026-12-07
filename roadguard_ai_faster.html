@@ -1,0 +1,371 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>RoadGuard AI – Detect Early. Alert Faster. Build Safer Roads.</title>
+<style>
+:root{--bg:#0D0A1F;--bg2:#17122E;--card:#1D1740;--blue:#7C4DFF;--cy:#FFC931;--tx:#fff;--tx2:#B3AAD6;--warn:#F2A93B;--crit:#EF5350;--bd:rgba(170,150,255,.16);--glow:rgba(255,201,49,.18)}
+body.midnight{--bg:#0C0C0F;--bg2:#17171C;--card:#1E1E25}
+*{box-sizing:border-box;margin:0}html{scroll-behavior:smooth}
+body{background:radial-gradient(900px 500px at 85% -10%,rgba(124,77,255,.22),transparent),radial-gradient(700px 400px at 0 100%,rgba(255,201,49,.08),transparent),var(--bg);color:var(--tx);font:14px/1.5 "Segoe UI",system-ui,-apple-system,Roboto,sans-serif;min-height:100vh}
+button,input,select,textarea{font:inherit;color:inherit}button{cursor:pointer;border:0;background:none}
+svg{flex:none}
+#top{position:fixed;inset:0 0 auto 0;height:64px;display:flex;align-items:center;gap:16px;padding:0 20px;background:rgba(13,10,31,.78);backdrop-filter:blur(14px);border-bottom:1px solid var(--bd);z-index:30}
+.logo{display:flex;align-items:center;gap:10px;font-weight:700;font-size:17px;letter-spacing:.2px}
+.logo i{width:34px;height:34px;border-radius:10px;display:grid;place-items:center;background:linear-gradient(135deg,var(--blue),var(--cy));box-shadow:0 0 18px var(--glow)}
+.logo small{display:block;font-weight:400;font-size:10.5px;color:var(--tx2);letter-spacing:.3px}
+.sbox{flex:1;max-width:380px;margin-left:auto;display:flex;align-items:center;gap:8px;padding:0 12px;height:38px;border-radius:12px;background:var(--bg2);border:1px solid var(--bd);color:var(--tx2);transition:.25s}
+.sbox:focus-within{border-color:var(--cy);box-shadow:0 0 0 3px var(--glow)}
+.sbox input{background:none;border:0;outline:0;width:100%}
+.ib{width:38px;height:38px;border-radius:12px;display:grid;place-items:center;background:var(--bg2);border:1px solid var(--bd);position:relative;transition:.2s}
+.ib:hover{border-color:var(--cy);transform:translateY(-1px)}
+.dot{position:absolute;top:7px;right:8px;width:8px;height:8px;border-radius:50%;background:var(--crit);box-shadow:0 0 8px var(--crit)}
+.prof{display:flex;align-items:center;gap:9px;padding:3px 10px 3px 3px;border-radius:30px;background:var(--bg2);border:1px solid var(--bd)}
+.av{width:32px;height:32px;border-radius:50%;display:grid;place-items:center;font-weight:700;font-size:12px;background:linear-gradient(135deg,var(--blue),var(--cy))}
+#menu{display:none}
+#side{position:fixed;top:64px;bottom:0;left:0;width:236px;padding:18px 12px;background:rgba(23,18,46,.6);backdrop-filter:blur(10px);border-right:1px solid var(--bd);z-index:20;display:flex;flex-direction:column;gap:4px;transition:transform .3s}
+.nv{position:relative;display:flex;align-items:center;gap:12px;padding:11px 14px;border-radius:12px;color:var(--tx2);text-align:left;transition:.25s}
+.nv:hover{color:#fff;background:rgba(255,255,255,.04);transform:translateX(3px)}
+.nv.on{color:#fff;background:linear-gradient(90deg,rgba(124,77,255,.35),rgba(255,201,49,.08))}
+.nv.on:before{content:"";position:absolute;left:-12px;top:10px;bottom:10px;width:3px;border-radius:3px;background:var(--cy);box-shadow:0 0 10px var(--cy);animation:grow .3s}
+@keyframes grow{from{transform:scaleY(0)}}
+.side-foot{margin-top:auto;padding:12px;border-radius:12px;background:var(--card);border:1px solid var(--bd);font-size:12px;color:var(--tx2)}
+.side-foot b{color:var(--warn)}
+main{margin-left:236px;padding:88px 28px 40px;max-width:1380px}
+.pg{animation:pg .45s cubic-bezier(.2,.7,.2,1)}@keyframes pg{from{opacity:0;transform:translateY(14px)}}
+h1{font-size:26px;letter-spacing:-.3px}h2{font-size:16px}.sub{color:var(--tx2);margin:4px 0 22px}
+.grid{display:grid;gap:16px}.g4{grid-template-columns:repeat(4,1fr)}.g2{grid-template-columns:1.6fr 1fr}.g2e{grid-template-columns:1fr 1fr}.g3{grid-template-columns:repeat(3,1fr)}
+.card{background:linear-gradient(160deg,rgba(255,255,255,.035),transparent),var(--card);border:1px solid var(--bd);border-radius:18px;padding:20px;transition:.3s;min-width:0}
+.card.h:hover{transform:translateY(-4px);border-color:rgba(255,201,49,.45);box-shadow:0 10px 30px rgba(0,0,0,.35),0 0 24px var(--glow)}
+.card h2{margin-bottom:14px;display:flex;align-items:center;justify-content:space-between;gap:8px}
+.stat{display:flex;gap:14px;align-items:center}.stat .n{font-size:30px;font-weight:700;line-height:1.1}.stat .l{color:var(--tx2);font-size:12.5px}
+.si{width:46px;height:46px;border-radius:14px;display:grid;place-items:center;background:color-mix(in srgb,var(--c) 18%,transparent);color:var(--c)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:10px 18px;border-radius:12px;font-weight:600;background:linear-gradient(135deg,var(--blue),#E04BFF);box-shadow:0 4px 18px rgba(124,77,255,.4);transition:.2s}
+.btn:hover{transform:translateY(-2px);box-shadow:0 8px 26px rgba(124,77,255,.55)}.btn:active{transform:scale(.96)}
+.btn.g{background:var(--bg2);border:1px solid var(--bd);box-shadow:none}.btn.g:hover{border-color:var(--cy)}
+.btn.sm{padding:6px 12px;font-size:12.5px;border-radius:9px}.btn[disabled]{opacity:.45;pointer-events:none}
+.b{display:inline-block;padding:2px 10px;border-radius:20px;font-size:12px;font-weight:600;color:var(--c);background:color-mix(in srgb,var(--c) 15%,transparent);border:1px solid color-mix(in srgb,var(--c) 35%,transparent)}
+.s{font-size:12.5px;color:var(--tx2)}.s:before{content:"";display:inline-block;width:7px;height:7px;border-radius:50%;margin-right:7px;background:var(--warn)}
+.s.Reviewed:before{background:var(--cy)}.s.Resolved:before{background:#3FD0A0}
+.tw{overflow-x:auto}table{width:100%;border-collapse:collapse;min-width:680px}
+th{text-align:left;color:var(--tx2);font-weight:500;font-size:12.5px;padding:8px 10px;border-bottom:1px solid var(--bd)}
+td{padding:12px 10px;border-bottom:1px solid rgba(170,150,255,.08)}tr{transition:.2s}tbody tr:hover{background:rgba(255,201,49,.05)}
+select,.in{background:var(--bg2);border:1px solid var(--bd);border-radius:10px;padding:8px 12px;outline:0;transition:.2s}
+select:focus,.in:focus{border-color:var(--cy);box-shadow:0 0 0 3px var(--glow)}
+.bar{height:9px;border-radius:9px;background:rgba(255,255,255,.07);overflow:hidden}.bar i{display:block;height:100%;border-radius:9px;background:var(--c);width:0;transition:width 1.1s cubic-bezier(.2,.7,.2,1);box-shadow:0 0 10px var(--c)}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.sp{justify-content:space-between}.mut{color:var(--tx2)}
+.act{display:flex;gap:12px;padding:10px 0;border-bottom:1px solid rgba(170,150,255,.08)}.act:last-child{border:0}
+.act i{width:9px;height:9px;border-radius:50%;margin-top:6px;background:var(--cy);box-shadow:0 0 8px var(--cy);flex:none}
+.act small{display:block;color:var(--tx2);font-size:12px}
+.chart path.ln{stroke-dasharray:1400;stroke-dashoffset:1400;animation:dr 1.8s .2s forwards}@keyframes dr{to{stroke-dashoffset:0}}
+.chart .ar{opacity:0;animation:fi 1s 1.2s forwards}@keyframes fi{to{opacity:1}}
+.zone{border:2px dashed rgba(255,201,49,.4);border-radius:18px;padding:44px 20px;text-align:center;background:rgba(255,201,49,.03);transition:.25s;cursor:pointer}
+.zone:hover,.zone.dr{background:rgba(255,201,49,.1);border-color:var(--cy);box-shadow:0 0 30px var(--glow)}
+.zone .ui{width:60px;height:60px;border-radius:18px;margin:0 auto 14px;display:grid;place-items:center;background:linear-gradient(135deg,var(--blue),var(--cy))}
+.pv{position:relative;border-radius:14px;overflow:hidden;background:#000;aspect-ratio:16/10}.pv img{width:100%;height:100%;object-fit:cover;display:block}
+.scan{position:absolute;inset:0;background:rgba(13,10,31,.35)}.scan:before{content:"";position:absolute;left:0;right:0;height:70px;background:linear-gradient(transparent,rgba(255,201,49,.55),transparent);border-bottom:2px solid var(--cy);box-shadow:0 8px 26px var(--cy);animation:sc 1.6s linear infinite}
+.scan:after{content:"";position:absolute;inset:0;background:linear-gradient(rgba(255,201,49,.08) 1px,transparent 1px) 0 0/100% 24px}
+@keyframes sc{from{top:-70px}to{top:100%}}
+.demo{display:inline-flex;gap:6px;align-items:center;padding:3px 10px;border-radius:20px;font-size:11.5px;font-weight:600;color:var(--warn);background:rgba(242,169,59,.12);border:1px solid rgba(242,169,59,.35)}
+.kv{display:grid;grid-template-columns:130px 1fr;gap:10px;padding:9px 0;border-bottom:1px solid rgba(170,150,255,.08)}.kv:last-child{border:0}.kv span:first-child{color:var(--tx2)}
+.empty{text-align:center;padding:40px 16px;color:var(--tx2)}.empty .ui{width:64px;height:64px;border-radius:50%;display:grid;place-items:center;margin:0 auto 12px;background:var(--bg2);color:var(--cy)}
+.map{position:relative;height:440px;border-radius:16px;overflow:hidden;background:linear-gradient(90deg,transparent 82%,rgba(124,77,255,.25)),linear-gradient(rgba(170,150,255,.07) 1px,transparent 1px) 0 0/44px 44px,linear-gradient(90deg,rgba(170,150,255,.07) 1px,transparent 1px) 0 0/44px 44px,#130F2B;border:1px solid var(--bd)}
+.map svg.rd{position:absolute;inset:0;width:100%;height:100%}
+.mk{position:absolute;width:28px;height:28px;margin:-14px;border-radius:50% 50% 50% 0;transform:rotate(-45deg);background:var(--c);border:2px solid #fff;box-shadow:0 0 14px var(--c);transition:.2s;display:block}
+.mk:hover,.mk.on{transform:rotate(-45deg) scale(1.3);z-index:5}.mk.cr:after{content:"";position:absolute;inset:-8px;border-radius:50%;border:2px solid var(--c);animation:pu 1.8s infinite}
+@keyframes pu{from{transform:scale(.6);opacity:1}to{transform:scale(1.5);opacity:0}}
+.li{display:block;width:100%;text-align:left;padding:12px;border-radius:12px;border:1px solid transparent;transition:.2s}.li:hover,.li.on{background:rgba(255,201,49,.07);border-color:var(--bd)}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:16px}.tb{padding:8px 16px;border-radius:30px;background:var(--bg2);border:1px solid var(--bd);color:var(--tx2);transition:.2s}.tb.on{color:#fff;background:var(--blue);border-color:var(--blue);box-shadow:0 0 16px rgba(124,77,255,.5)}
+.al{display:flex;gap:14px;padding:16px;border-left:3px solid var(--c);margin-bottom:12px;animation:pg .4s}.al .si{flex:none}
+.cam .pv{aspect-ratio:16/9;display:grid;place-items:center;color:var(--tx2);background:repeating-linear-gradient(0deg,#120e28 0 3px,#17123a 3px 6px)}
+.fi{position:relative;display:inline-block}
+.tg{position:relative;width:44px;height:24px;border-radius:20px;background:#3a3166;transition:.25s;flex:none}.tg:after{content:"";position:absolute;top:3px;left:3px;width:18px;height:18px;border-radius:50%;background:#fff;transition:.25s}.tg.on{background:var(--blue)}.tg.on:after{left:23px}
+.sr{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid rgba(170,150,255,.08)}.sr:last-child{border:0}
+#ov{position:fixed;inset:0;background:rgba(5,3,14,.7);backdrop-filter:blur(6px);display:grid;place-items:center;padding:16px;z-index:60;opacity:0;pointer-events:none;transition:.25s}
+#ov.open{opacity:1;pointer-events:auto}#md{width:min(560px,100%);max-height:90vh;overflow:auto;background:var(--card);border:1px solid var(--bd);border-radius:20px;padding:24px;transform:translateY(20px) scale(.96);transition:.3s;box-shadow:0 20px 60px #000}#ov.open #md{transform:none}
+#nd{position:absolute;top:70px;right:70px;width:320px;max-width:calc(100vw - 24px);background:var(--card);border:1px solid var(--bd);border-radius:16px;padding:8px;opacity:0;transform:translateY(-8px);pointer-events:none;transition:.22s;z-index:40;box-shadow:0 16px 40px #000}#nd.open{opacity:1;transform:none;pointer-events:auto}
+#nd .li{display:flex;gap:10px;padding:10px}
+#toasts{position:fixed;right:18px;bottom:18px;display:grid;gap:8px;z-index:80}.ts{padding:12px 16px;border-radius:12px;background:var(--card);border:1px solid var(--cy);box-shadow:0 8px 30px #000,0 0 18px var(--glow);animation:ti .35s;max-width:320px}@keyframes ti{from{transform:translateX(30px);opacity:0}}
+body:before{content:"";position:fixed;inset:-20%;z-index:-1;pointer-events:none;background:radial-gradient(500px 400px at 20% 20%,rgba(124,77,255,.25),transparent),radial-gradient(450px 380px at 80% 70%,rgba(255,77,141,.17),transparent),radial-gradient(380px 300px at 60% 10%,rgba(255,201,49,.1),transparent);animation:drift 16s ease-in-out infinite alternate}
+@keyframes drift{to{transform:translate(4%,3%) rotate(3deg)}}
+#top:after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:2px;background:repeating-linear-gradient(90deg,#FFC931 0 18px,transparent 18px 34px);background-size:34px 2px;animation:dash 1s linear infinite}@keyframes dash{to{background-position:34px 0}}
+.hero{position:relative;overflow:hidden;border-radius:20px;padding:24px 24px 62px;margin-bottom:18px;background:linear-gradient(120deg,#7C4DFF,#E04BFF 50%,#FF8A3D);box-shadow:0 14px 40px rgba(124,77,255,.35);animation:pg .5s}
+.hero .road{position:absolute;left:0;right:0;bottom:0;height:38px;background:#1a1530}
+.hero .road:before{content:"";position:absolute;left:0;right:0;top:17px;height:4px;background:repeating-linear-gradient(90deg,#FFC931 0 30px,transparent 30px 60px);background-size:60px 4px;animation:dash2 .8s linear infinite}
+@keyframes dash2{to{background-position:-60px 0}}.car{position:absolute;bottom:14px;left:-80px;animation:drive 8s linear infinite}@keyframes drive{to{left:100%}}
+.grid>.card{animation:pg .5s backwards}.grid>.card:nth-child(2){animation-delay:.07s}.grid>.card:nth-child(3){animation-delay:.14s}.grid>.card:nth-child(4){animation-delay:.21s}
+.stat{background:linear-gradient(135deg,color-mix(in srgb,var(--c) 28%,var(--card)),var(--card) 78%)}.stat .n{text-shadow:0 0 18px var(--c)}
+#rc{animation:fi .6s}.bar i[data-w]{width:0}
+:focus-visible{outline:2px solid var(--cy);outline-offset:2px}
+@media(max-width:1100px){.g4{grid-template-columns:repeat(2,1fr)}.g2,.g2e{grid-template-columns:1fr}.g3{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:820px){#menu{display:grid}#side{transform:translateX(-100%)}#side.open{transform:none;box-shadow:10px 0 40px #000}main{margin-left:0;padding:84px 14px 30px}.prof span,.logo small{display:none}.g3{grid-template-columns:1fr}.map{height:340px}}
+@media(max-width:520px){.g4{grid-template-columns:1fr}.kv{grid-template-columns:1fr;gap:2px}.sbox{display:none}#top{gap:10px}.ib:first-of-type{margin-left:auto}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style></head><body>
+<header id="top">
+<button class="ib" id="menu" data-a="menu" aria-label="Menu"></button>
+<div class="logo"><i id="lg"></i><div>RoadGuard AI<small>Detect Early. Alert Faster. Build Safer Roads.</small></div></div>
+<label class="sbox"><span id="si"></span><input id="gs" placeholder="Search issues, locations, IDs…  (Enter)"></label>
+<button class="ib" id="nb" data-a="notif" aria-label="Notifications"><span id="bi"></span><span class="dot" id="dot"></span></button>
+<button class="prof" data-a="go" data-v="settings"><div class="av">AK</div><span id="pn">Admin User</span></button>
+</header>
+<div id="nd"></div>
+<nav id="side"></nav>
+<main><div id="view"></div></main>
+<div id="ov"><div id="md" role="dialog" aria-modal="true"></div></div>
+<div id="toasts"></div>
+<input type="file" id="file" accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp" hidden>
+<script>
+const $=s=>document.querySelector(s);
+const IC={dash:'<path d="M3 3h7v9H3zM14 3h7v5h-7zM14 12h7v9h-7zM3 16h7v5H3z"/>',img:'<rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-5-5L5 21"/>',map:'<path d="M9 3 3 5v16l6-2 6 2 6-2V3l-6 2zM9 3v16M15 5v16"/>',bell:'<path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9M10 21a2 2 0 0 0 4 0"/>',cam:'<path d="m22 8-6 4 6 4zM2 6h14v12H2z"/>',set:'<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9 7 7M17 17l2.1 2.1M4.9 19.1 7 17M17 7l2.1-2.1"/>',search:'<circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/>',up:'<path d="M12 16V4M6 10l6-6 6 6M4 20h16"/>',x:'<path d="M18 6 6 18M6 6l12 12"/>',menu:'<path d="M3 6h18M3 12h18M3 18h18"/>',shield:'<path d="M12 2 4 5v6c0 5 3.5 9 8 11 4.5-2 8-6 8-11V5z"/><path d="m9 12 2 2 4-4"/>',chk:'<path d="M20 6 9 17l-5-5"/>',warn:'<path d="M12 3 2 21h20zM12 10v5M12 18v.01"/>',clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',doc:'<path d="M14 3H6v18h12V7zM14 3v4h4M9 13h6M9 17h6"/>',pin:'<path d="M12 21s7-6 7-11a7 7 0 0 0-14 0c0 5 7 11 7 11z"/><circle cx="12" cy="10" r="2.5"/>',eye:'<path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',dl:'<path d="M12 4v12M6 12l6 6 6-6M4 21h16"/>'};
+const ic=(n,s=18)=>`<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${IC[n]}</svg>`;
+const SC={Low:'#3FD0A0',Medium:'#F2A93B',High:'#F2753B',Critical:'#EF5350'},SEV=['Low','Medium','High','Critical'];
+/* ---- SAMPLE DATA (demonstration only – not real incident reports) ---- */
+const SEED=[
+['RG-1042','Pothole','Anna Salai, Teynampet','High','2026-11-27','Pending',48,52,'Deep surface depression across the left lane.'],
+['RG-1041','Waterlogging','Velachery Main Rd','Critical','2026-11-27','Pending',44,78,'Standing water covering most of the carriageway.'],
+['RG-1040','Road Crack','OMR, Perungudi','Medium','2026-11-26','Reviewed',52,86,'Longitudinal cracking along 12 m of surface.'],
+['RG-1039','Damaged Surface','GST Road, Guindy','High','2026-11-26','Pending',33,66,'Broken asphalt near the flyover ramp.'],
+['RG-1038','Pothole','Mount Road, Thousand Lights','Medium','2026-11-25','Resolved',55,40,'Shallow pothole, patched by sample crew.'],
+['RG-1037','Excess Water','Tambaram–Mudichur Rd','High','2026-11-25','Pending',22,88,'Water accumulation after rainfall near a junction.'],
+['RG-1036','Road Crack','Kodambakkam High Rd','Low','2026-11-24','Reviewed',38,45,'Hairline cracks, monitoring recommended.'],
+['RG-1035','Pothole','ECR, Thiruvanmiyur','Critical','2026-11-24','Pending',60,74,'Large pothole at a high-speed stretch.'],
+['RG-1034','Damaged Surface','Poonamallee High Rd','Medium','2026-11-23','Resolved',16,38,'Surface peeling over a short section.'],
+['RG-1033','Waterlogging','Perambur Barracks Rd','Low','2026-11-22','Reviewed',50,22,'Minor pooling near the drain.']];
+let D=SEED.map(a=>({id:a[0],type:a[1],loc:a[2],sev:a[3],date:a[4],status:a[5],x:a[6],y:a[7],desc:a[8]}));
+const WEEKS=[12,18,15,24,21,30,26,34,29,38,33,41];
+const ACT=[['Sample alert RG-1041 raised as Critical','12 min ago'],['RG-1038 marked Resolved','1 hr ago'],['Demo analysis completed for an uploaded image','3 hrs ago'],['RG-1040 marked Reviewed','Yesterday'],['Weekly sample report generated','2 days ago']];
+const CAMS=[['CAM-01','Anna Salai Junction'],['CAM-02','Velachery Flyover'],['CAM-03','OMR Toll Plaza'],['CAM-04','GST Road, Guindy'],['CAM-05','ECR Signal'],['CAM-06','Tambaram Bypass']];
+let page='dash',sevF='All',tab='All',aq='',mq='',ms='All',sel=null,img=null,ana='idle',res=null,prog=0,loc='',timer,unread=true,analysisError='';
+const prefs={gkey:'',gmodel:'gemini-3.8-flash',name:'Admin User',email:'admin@roadguard.demo',n_crit:true,n_email:false,n_push:true,n_daily:false,lang:'English',region:'Chennai, IN'};
+const badge=s=>`<span class="b" style="--c:${SC[s]}">${s}</span>`,stt=s=>`<span class="s ${s}">${s}</span>`;
+const byId=id=>D.find(d=>d.id===id);
+function toast(m){const t=document.createElement('div');t.className='ts';t.textContent=m;$('#toasts').append(t);setTimeout(()=>{t.style.opacity=0;t.style.transition='.3s';setTimeout(()=>t.remove(),300)},2800)}
+function modal(h){$('#md').innerHTML=h;$('#ov').classList.add('open')}function closeM(){$('#ov').classList.remove('open')}
+const fmtSize=b=>b>1048576?(b/1048576).toFixed(2)+' MB':Math.round(b/1024)+' KB';
+/* ---- PAGES ---- */
+const P={
+dash(){const o=D.filter(d=>d.status!=='Resolved'),sv=SEV.map(s=>[s,D.filter(d=>d.sev===s).length]);
+const st=[['Total Issues Detected',D.length,'#FFC931','warn'],['Critical Issues',D.filter(d=>d.sev==='Critical'&&d.status!=='Resolved').length,'#FF4D8D','shield'],['Pending Reports',D.filter(d=>d.status==='Pending').length,'#4CC9F0','clock'],['Resolved Issues',D.filter(d=>d.status==='Resolved').length,'#3FD0A0','chk']];
+return`<div class="pg"><h1>Welcome to RoadGuard AI</h1><p class="sub">Intelligent road monitoring for safer and smarter cities. <span class="demo">SAMPLE DATA</span></p><div class="hero"><div><h2 style="font-size:21px;margin:0">Detect Early. Alert Faster. Build Safer Roads.</h2><p style="opacity:.92;margin-top:4px">Upload a road photo to check for potholes, cracks and standing water.</p><button class="btn" style="margin-top:12px;background:#0D0A1F" data-a="go" data-v="analysis">Analyze a road image</button></div><div class="road"><svg class="car" width="64" height="30" viewBox="0 0 64 30"><path d="M4 22v-6l8-2 8-8h22l10 8 8 2v6z" fill="#fff"/><circle cx="16" cy="23" r="5" fill="#0D0A1F" stroke="#fff" stroke-width="2"/><circle cx="48" cy="23" r="5" fill="#0D0A1F" stroke="#fff" stroke-width="2"/></svg></div></div>
+<div class="grid g4">${st.map(s=>`<div class="card h stat" style="--c:${s[2]}"><div class="si">${ic(s[3],22)}</div><div><div class="n" data-n="${s[1]}">0</div><div class="l">${s[0]}</div></div></div>`).join('')}</div>
+<div class="grid g2" style="margin-top:16px"><div class="card"><h2>Issues detected over time <span class="mut" style="font-weight:400;font-size:12.5px">Last 12 weeks · sample</span></h2>${chart()}</div>
+<div class="card"><h2>Road condition overview</h2>${sv.reverse().map(([s,n])=>`<div style="margin-bottom:16px"><div class="row sp"><span>${s} severity</span><b>${n}</b></div><div class="bar" style="--c:${SC[s]}"><i data-w="${D.length?n/D.length*100:0}"></i></div></div>`).join('')}</div></div>
+<div class="grid g2" style="margin-top:16px"><div class="card"><h2>Recent detected issues <select id="sf" data-c="sf"><option>All</option>${SEV.map(s=>`<option>${s}</option>`).join('')}</select></h2><div class="tw"><table><thead><tr><th>Issue ID</th><th>Type</th><th>Location</th><th>Severity</th><th>Date</th><th>Status</th><th>Action</th></tr></thead><tbody id="tb"></tbody></table></div></div>
+<div class="card"><h2>Recent activity</h2>${ACT.map(a=>`<div class="act"><i></i><div>${a[0]}<small>${a[1]}</small></div></div>`).join('')}</div></div></div>`},
+analysis(){return`<div class="pg"><h1>AI Road Image Analysis</h1><p class="sub">Upload a road image to identify potential road conditions and safety issues.</p>${gchip()}
+<div class="grid g2e"><div class="card"><h2>Road image</h2><div id="up"></div></div><div class="card"><h2>Analysis result</h2><div id="rs"></div></div></div></div>`},
+monitor(){return`<div class="pg"><h1>Road Monitoring</h1><p class="sub">Reported road issues across the city. Chennai locations are demonstration data, not verified incidents.</p>
+<div class="grid g2"><div class="card"><h2>Issue map <span class="demo">ILLUSTRATIVE MAP</span></h2><div class="map" id="mp"></div><div class="row mut" style="margin-top:12px;font-size:12.5px">${SEV.map(s=>`<span><i style="display:inline-block;width:9px;height:9px;border-radius:50%;background:${SC[s]};margin-right:6px"></i>${s}</span>`).join('')}</div></div>
+<div class="card"><h2>Reported issues</h2><div class="row" style="margin-bottom:10px"><input class="in" id="mq" placeholder="Search by location" value="${mq}" style="flex:1;min-width:0"><select id="ms"><option>All</option>${SEV.map(s=>`<option ${s===ms?'selected':''}>${s}</option>`).join('')}</select></div><div id="ml" style="max-height:420px;overflow:auto"></div></div></div></div>`},
+alerts(){return`<div class="pg"><div class="row sp"><div><h1>Alerts &amp; Reports</h1><p class="sub">Review, prioritise and resolve alerts. <span class="demo">SAMPLE DATA</span></p></div></div>
+<div class="tabs" id="tabs"></div><div class="row" style="margin-bottom:16px"><label class="sbox" style="margin:0;max-width:420px"><span>${ic('search',16)}</span><input id="aq" placeholder="Search alerts" value="${aq}"></label></div><div id="al"></div></div>`},
+cctv(){return`<div class="pg"><div class="row sp"><div><h1>CCTV Monitoring</h1><p class="sub">A preview of the planned camera monitoring system.</p></div><button class="btn" data-a="road">${ic('eye')} View roadmap</button></div>
+<div class="card" style="margin-bottom:16px;border-color:rgba(242,169,59,.4)"><div class="row"><span class="demo">FUTURE INTEGRATION</span><span>Live CCTV integration is planned for a future version of RoadGuard AI.</span></div></div>
+<div class="grid g3">${CAMS.map(c=>`<div class="card h cam"><div class="pv"><div style="text-align:center">${ic('cam',30)}<div style="margin-top:6px">No feed connected</div></div><span class="demo" style="position:absolute;top:10px;left:10px">FUTURE INTEGRATION</span></div>
+<div class="row sp" style="margin-top:14px"><b>${c[0]}</b><span class="b" style="--c:#B3AAD6">Not connected</span></div><div class="mut" style="margin:4px 0 12px">${ic('pin',14)} ${c[1]}</div><div class="row sp"><span class="mut">Monitoring: <b style="color:#fff">Inactive</b></span><button class="btn g sm" data-a="cam" data-v="${c[0]}">Details</button></div></div>`).join('')}</div></div>`},
+settings(){const T=(k,l,d)=>`<div class="sr"><div>${l}<div class="mut" style="font-size:12.5px">${d}</div></div><button class="tg ${prefs[k]?'on':''}" data-a="tog" data-v="${k}" aria-label="${l}"></button></div>`;
+return`<div class="pg"><h1>Settings</h1><p class="sub">Manage your profile, preferences and project information.</p>
+<div class="grid g2e"><div class="card"><h2>User profile</h2><div class="row" style="margin-bottom:14px"><div class="av" style="width:56px;height:56px;font-size:18px">AK</div><div><b id="pn2">${prefs.name}</b><div class="mut">${prefs.email}</div></div></div>
+<div class="grid" style="gap:10px"><input class="in" id="f1" value="${prefs.name}" placeholder="Full name"><input class="in" id="f2" value="${prefs.email}" placeholder="Email"><button class="btn" data-a="save">Save profile</button></div></div>
+<div class="card"><h2>Notification preferences</h2>${T('n_crit','Critical alerts','Pop-up notice for Critical issues')}${T('n_push','In-app notifications','Show the notification bell')}${T('n_email','Email summaries','Demo toggle – no email is sent')}${T('n_daily','Daily digest','Demo toggle – no digest is sent')}</div>
+<div class="card"><h2>Account settings</h2><div class="sr"><span>Language</span><select data-c="lang">${['English','Tamil','Hindi'].map(l=>`<option ${l===prefs.lang?'selected':''}>${l}</option>`).join('')}</select></div><div class="row" style="margin-top:12px"><button class="btn g sm" data-a="export">${ic('dl',15)} Export sample data</button><button class="btn g sm" data-a="reset">Reset demo data</button></div></div>
+<div class="card"><h2>Theme preferences</h2><div class="row"><button class="tb ${document.body.classList.contains('midnight')?'':'on'}" data-a="theme" data-v="navy">Dark navy</button><button class="tb ${document.body.classList.contains('midnight')?'on':''}" data-a="theme" data-v="midnight">Midnight</button></div></div>
+<div class="card" style="grid-column:1/-1"><h2>Gemini Vision (AI image analysis) ${prefs.gkey?'<span class="b" style="--c:#FFC931">Key saved · not tested</span>':'<span class="b" style="--c:#FF9F1C">Key not saved</span>'}</h2><p class="mut" style="margin-bottom:12px">For local testing, enter your Gemini API key and save it. This single-file prototype stores the key in this browser and sends it directly to Google; do not publish or share this version. Before deploying publicly, move the key to a server-side environment variable and call Gemini through your backend. The connection test checks the API key and selected model without generating text. Image uploads are resized before sending to reduce waiting time. Primary model: gemini-3.8-flash. If image analysis returns HTTP 503, the app retries once and then tries the configured backup model. Backup availability depends on your AI Studio project and Free tier access.</p><div class="row"><input class="in" id="g1" type="password" placeholder="Gemini API key" value="${prefs.gkey}" style="flex:2;min-width:200px" autocomplete="off"><input class="in" id="g2" value="${prefs.gmodel}" placeholder="Model name" style="flex:1;min-width:160px" list="gm"><datalist id="gm"><option value="gemini-3.8-flash"><option value="gemini-3.1-pro"></datalist><button class="btn" data-a="gsave">Save</button><button class="btn g" data-a="gclear">Remove key</button><button class="btn g" data-a="gtest">Test Gemini connection</button></div><div id="gtestout" class="mut" style="margin-top:12px;white-space:pre-wrap" aria-live="polite">Save your key, then select “Test Gemini connection” before analysing an image.</div></div>
+<div class="card" style="grid-column:1/-1"><h2>About RoadGuard AI</h2><p><b>AI-Powered Smart Road Monitoring &amp; Alert System.</b> RoadGuard AI is designed to identify cracks, potholes, damaged surfaces and waterlogging from road images, classify severity and organise issues in one dashboard.</p><div style="margin-top:12px" class="kv"><span>Project phase</span><span>Frontend prototype (v0.1)</span></div><div class="kv"><span>AI analysis</span><span>Gemini image analysis; API errors are shown (no fake fallback)</span></div><div class="kv"><span>Notifications</span><span>No real authority notifications are sent</span></div><div class="kv"><span>CCTV</span><span>Planned for a future version</span></div></div></div></div>`}};
+function chart(){const W=560,H=210,m=24,mx=Math.max(...WEEKS)+6,pts=WEEKS.map((v,i)=>[m+i*(W-2*m)/11,H-m-v/mx*(H-2*m)]),d=pts.map((p,i)=>(i?'L':'M')+p[0].toFixed(1)+' '+p[1].toFixed(1)).join(' ');
+return`<svg class="chart" viewBox="0 0 ${W} ${H}" width="100%"><defs><linearGradient id="gr" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFC931" stop-opacity=".35"/><stop offset="1" stop-color="#FFC931" stop-opacity="0"/></linearGradient></defs>${[0,1,2,3].map(i=>`<line x1="${m}" x2="${W-m}" y1="${m+i*(H-2*m)/3}" y2="${m+i*(H-2*m)/3}" stroke="rgba(170,150,255,.12)"/>`).join('')}<path class="ar" d="${d} L${pts[11][0]} ${H-m} L${m} ${H-m}Z" fill="url(#gr)"/><path class="ln" d="${d}" fill="none" stroke="#FFC931" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>${pts.map((p,i)=>`<circle cx="${p[0]}" cy="${p[1]}" r="3.5" fill="#0D0A1F" stroke="#FFC931" stroke-width="2"><title>Week ${i+1}: ${WEEKS[i]} (sample)</title></circle>`).join('')}${pts.map((p,i)=>`<text x="${p[0]}" y="${H-5}" fill="#B3AAD6" font-size="10" text-anchor="middle">W${i+1}</text>`).join('')}</svg>`}
+/* ---- DRAW HELPERS ---- */
+function drawTable(){const r=D.filter(d=>sevF==='All'||d.sev===sevF).slice(0,7);$('#tb').innerHTML=r.map(d=>`<tr><td><b>${d.id}</b></td><td>${d.type}</td><td>${d.loc}</td><td>${badge(d.sev)}</td><td>${d.date}</td><td>${stt(d.status)}</td><td><button class="btn g sm" data-a="view" data-v="${d.id}">View</button></td></tr>`).join('')||'<tr><td colspan="7" class="empty">No issues match this filter.</td></tr>'}
+function drawMon(){const r=D.filter(d=>(ms==='All'||d.sev===ms)&&d.loc.toLowerCase().includes(mq.toLowerCase()));
+$('#mp').innerHTML=`<svg class="rd" viewBox="0 0 100 100" preserveAspectRatio="none"><g fill="none" stroke="rgba(170,150,255,.28)" stroke-width=".7"><path d="M0 40 C30 45 60 35 100 42"/><path d="M12 0 C20 30 30 70 36 100"/><path d="M0 70 C30 62 70 80 100 72"/><path d="M58 0 C52 40 62 70 54 100"/><path d="M0 20 L100 16"/></g></svg><div style="position:absolute;right:12px;top:10px;color:#8f86c0;font-size:11px">Bay of Bengal</div>`+r.map(d=>`<button class="mk ${d.sev==='Critical'?'cr':''} ${sel===d.id?'on':''}" style="--c:${SC[d.sev]};left:${d.x}%;top:${d.y}%" data-a="pick" data-v="${d.id}" title="${d.loc}" aria-label="${d.loc}"></button>`).join('');
+$('#ml').innerHTML=r.map(d=>`<button class="li ${sel===d.id?'on':''}" data-a="pick" data-v="${d.id}"><div class="row sp"><b>${d.loc}</b>${badge(d.sev)}</div><div class="mut">${d.type} · ${d.id}</div><div class="row sp" style="margin-top:4px">${stt(d.status)}<span class="btn sm g" data-a="view" data-v="${d.id}">View details</span></div></button>`).join('')||'<div class="empty">No matching locations.</div>'}
+function drawAl(){const T=['All',...SEV.slice().reverse()],lab={All:'All alerts',Critical:'Critical alerts',High:'High priority',Medium:'Medium priority',Low:'Low priority'};
+$('#tabs').innerHTML=T.map(t=>`<button class="tb ${tab===t?'on':''}" data-a="tab" data-v="${t}">${lab[t]} (${D.filter(d=>t==='All'||d.sev===t).length})</button>`).join('');
+const r=D.filter(d=>(tab==='All'||d.sev===tab)&&(d.id+d.type+d.loc+d.desc).toLowerCase().includes(aq.toLowerCase()));
+$('#al').innerHTML=r.map(d=>`<div class="card al" style="--c:${SC[d.sev]}"><div class="si" style="--c:${SC[d.sev]}">${ic('warn',20)}</div><div style="flex:1;min-width:0"><div class="row sp"><b>${d.id} · ${d.type}</b>${badge(d.sev)}</div><div class="mut">${ic('pin',13)} ${d.loc} · ${d.date} ${d.ai?'<span class="demo">COMPLAINT · '+(d.ai==='gemini'?'GEMINI':'ON-DEVICE')+'</span>':''}</div>${d.img?`<img src="${d.img}" alt="Complaint photo" style="width:100%;max-width:240px;border-radius:10px;margin:8px 0;display:block">`:''}<p style="margin:6px 0 10px">${d.desc}</p><div class="row sp">${stt(d.status)}<div class="row"><button class="btn g sm" data-a="view" data-v="${d.id}">View details</button><button class="btn g sm" data-a="rev" data-v="${d.id}" ${d.status!=='Pending'?'disabled':''}>Mark as reviewed</button><button class="btn sm" data-a="res" data-v="${d.id}" ${d.status==='Resolved'?'disabled':''}>Mark as resolved</button></div></div></div></div>`).join('')||'<div class="card empty"><div class="ui">'+ic('chk',26)+'</div>No alerts match your filters.</div>'}
+function drawUp(){const u=$('#up'),r=$('#rs');if(!u)return;
+if(!img){u.innerHTML=`<div class="zone" id="zone" data-a="browse"><div class="ui">${ic('up',28)}</div><b>Drag and drop a road image here</b><p class="mut" style="margin:6px 0 16px">JPG, JPEG, PNG or WEBP · up to 10 MB</p><span class="btn">Browse files</span></div>`}
+else u.innerHTML=`<div class="pv"><img src="${img.url}" alt="Uploaded road">${ana==='scan'?'<div class="scan"></div>':''}</div><div class="row sp" style="margin:12px 0"><div style="min-width:0"><b style="word-break:break-all">${img.name}</b><div class="mut">${fmtSize(img.size)}</div></div><div class="row"><button class="btn g sm" data-a="browse" ${ana==='scan'?'disabled':''}>Replace</button><button class="btn g sm" data-a="rm" ${ana==='scan'?'disabled':''}>Remove</button></div></div>
+<input class="in" id="loc" placeholder="Location (e.g. Anna Salai, Chennai)" value="${loc}" style="width:100%;margin-bottom:12px"><button class="btn" style="width:100%" data-a="analyze" ${ana==='scan'?'disabled':''}>${ic('shield')} Analyze Road Image</button>`;
+if(ana==='idle'){r.innerHTML=`<div class="empty"><div class="ui">${ic('img',28)}</div><b style="color:#fff">No image analysed yet</b><p>Upload a road image and select “Analyze Road Image” to see a demo result.</p></div>`}
+else if(ana==='scan'){r.innerHTML=`<div class="empty"><div class="ui">${ic('shield',28)}</div><b style="color:#fff">${prog<35?'Preparing image…':prog<70?(prefs.gkey?'Gemini Vision is analysing…':'Scanning road surface…'):'Classifying severity…'}</b><div class="bar" style="--c:#FFC931;margin:16px auto;max-width:300px"><i style="width:${prog}%"></i></div><span>${prog}%</span></div>`}
+else if(ana==='error'){r.innerHTML=`<div class="empty"><div class="ui">${ic('warn',28)}</div><b style="color:#fff">Gemini analysis failed</b><p style="white-space:normal">${analysisError}</p><p class="mut">No on-device guess was substituted and no complaint was created. Check the API key, model name, internet connection and API access, then try again.</p><button class="btn g" data-a="retry">Try again</button></div>`}
+else{r.innerHTML=`<span class="demo">GEMINI VISION · AI-GENERATED</span><div class="row sp" style="margin:10px 0;padding:10px 12px;border-radius:12px;background:rgba(63,208,160,.12);border:1px solid rgba(63,208,160,.4)"><span>${res.regId?'✓ Complaint <b>'+res.regId+'</b> registered':res.key==='none'?'No defect detected – no complaint created':'Detection ready for your review – not yet registered'}</span>${res.regId?'<button class="btn g sm" data-a="view" data-v="'+res.regId+'">View complaint</button>':''}</div><canvas id="rc" style="width:100%;border-radius:14px;margin:10px 0;display:block"></canvas>${res.certain?'':'<div class="demo" style="margin-bottom:8px">Low certainty – try a closer, well-lit photo of the damage</div>'}<div class="kv"><span>Issue type</span><b>${res.type}</b></div><div class="kv"><span>Severity</span><span>${badge(res.sev)}</span></div><div class="kv"><span>Status</span><span>${res.status}</span></div><div class="kv"><span>Summary</span><span>${res.desc}</span></div><div class="kv"><span>Inspection priority</span><span>${res.priority}</span></div><div class="kv"><span>Location</span><span>${loc||'<i class="mut">Not entered</i>'}</span></div><div class="kv"><span>Date &amp; time</span><span>${res.time.toLocaleString()}</span></div>${res.source==='gemini'?`<div class="kv"><span>Model confidence</span><span>${res.conf!=null?Math.round(res.conf*100)+'%':'Not provided'} <span class="mut">(self-reported by Gemini)</span></span></div><div class="kv"><span>Evidence</span><span>${res.why||'—'}</span></div>${res.also&&res.also.length?`<div class="kv"><span>Also present</span><span>${res.also.join(', ')}</span></div>`:''}`:''}<div style="margin:12px 0 2px"><b>Detection signals</b> <span class="mut">(${res.source==='gemini'?'evidence scores given by Gemini':'relative strength'}, not a probability)</span></div>${[['Road crack','crack','#FF9F1C'],['Pothole','pothole','#FF4D8D'],['Water stagnation','water','#4CC9F0']].map(q=>`<div style="margin:8px 0"><div class="row sp"><span>${q[0]}</span><span class="mut">${res.sig[q[1]]}</span></div><div class="bar" style="--c:${q[2]}"><i data-w="${res.sig[q[1]]}"></i></div></div>`).join('')}${res.note?`<div class="demo" style="margin:10px 0;white-space:normal">${res.note}</div>`:''}${res.key!=='none'&&!res.regId?'<div class="row" style="gap:8px;margin-top:14px"><button class="btn" style="flex:1" data-a="confirm">Confirm &amp; add complaint</button><button class="btn g" data-a="reject">Reject</button></div>':''}<button class="btn g" style="width:100%;margin-top:10px" data-a="report">${ic('doc')} Generate Report</button>`;paintRes()}}
+function drawNotif(){const r=D.filter(d=>d.status==='Pending'&&(d.sev==='Critical'||d.sev==='High')).slice(0,4);
+$('#nd').innerHTML=`<div class="row sp" style="padding:8px 10px"><b>Notifications</b><button class="btn g sm" data-a="clear">Mark all read</button></div>`+(r.length?r.map(d=>`<button class="li" data-a="view" data-v="${d.id}"><span class="si" style="--c:${SC[d.sev]};width:34px;height:34px;border-radius:10px">${ic('warn',16)}</span><span><b>${d.type} · ${d.sev}</b><br><span class="mut">${d.loc}</span></span></button>`).join(''):'<div class="empty">You’re all caught up.</div>');
+$('#dot').style.display=unread&&r.length&&prefs.n_push?'block':'none'}
+/* ---- DETAIL / REPORT MODALS ---- */
+function detail(id){const d=byId(id);modal(`<div class="row sp"><h2>${d.id} · ${d.type}</h2><button class="ib" data-a="close" aria-label="Close">${ic('x')}</button></div>${d.img?`<img src="${d.img}" alt="Complaint photo" style="width:100%;border-radius:12px;margin-top:12px">`:''}<div style="margin-top:12px"><div class="kv"><span>Location</span><span>${d.loc}</span></div><div class="kv"><span>Severity</span><span>${badge(d.sev)}</span></div><div class="kv"><span>Status</span><span>${stt(d.status)}</span></div><div class="kv"><span>Date</span><span>${d.date}</span></div><div class="kv"><span>Description</span><span>${d.desc}</span></div><div class="kv"><span>Source</span><span class="mut">${d.ai?'Complaint registered from an uploaded image':'Sample record for demonstration'}</span></div></div><div class="row" style="margin-top:16px;justify-content:flex-end"><button class="btn g" data-a="rev" data-v="${d.id}" ${d.status!=='Pending'?'disabled':''}>Mark as reviewed</button><button class="btn" data-a="res" data-v="${d.id}" ${d.status==='Resolved'?'disabled':''}>Mark as resolved</button></div>`)}
+function reportTxt(){return`ROADGUARD AI – ROAD ISSUE REPORT (AI-ASSISTED, UNVERIFIED)\n====================================\nReview status: ${res.regId?'User confirmed and added to local prototype alerts':'Not confirmed; no complaint registered'}\nIssue type: ${res.type}\nSeverity: ${res.sev}\nStatus: ${res.status}\nInspection priority: ${res.priority}\nLocation: ${loc||'Not entered'}\nDate/time: ${res.time.toLocaleString()}\nImage: ${img.name}\n\nSummary: ${res.desc}\n\nNOTE: ${res.source==='gemini'?'Generated by Gemini Vision (AI) and may contain errors':'Generated by an on-device heuristic'}; not a certified inspection. No authority has been notified.`}
+/* ---- ON-DEVICE IMAGE ANALYSIS: classifies crack / pothole / water stagnation from pixels.
+   Heuristic (texture + darkness + shape). For production accuracy replace analyzeRoad() with a trained model or vision API. ---- */
+function analyzeRoad(im){
+const W=240,H=Math.max(60,Math.round(W*im.naturalHeight/im.naturalWidth)),cv=document.createElement('canvas');cv.width=W;cv.height=H;const cx=cv.getContext('2d',{willReadFrequently:true});cx.drawImage(im,0,0,W,H);
+const px=cx.getImageData(0,0,W,H).data,n=W*H,g=new Float32Array(n);for(let i=0;i<n;i++)g[i]=.299*px[i*4]+.587*px[i*4+1]+.114*px[i*4+2];
+const w1=W+1,S=new Float64Array(w1*(H+1)),Q=new Float64Array(w1*(H+1));
+for(let y=0;y<H;y++){let r=0,q=0;for(let x=0;x<W;x++){const v=g[y*W+x];r+=v;q+=v*v;S[(y+1)*w1+x+1]=S[y*w1+x+1]+r;Q[(y+1)*w1+x+1]=Q[y*w1+x+1]+q}}
+const stat=(x,y,k)=>{const a=Math.max(0,x-k),b=Math.max(0,y-k),c=Math.min(W,x+k+1),e=Math.min(H,y+k+1),N=(c-a)*(e-b),s=S[e*w1+c]-S[b*w1+c]-S[e*w1+a]+S[b*w1+a],q=Q[e*w1+c]-Q[b*w1+c]-Q[e*w1+a]+Q[b*w1+a],m=s/N;return[m,Math.sqrt(Math.max(0,q/N-m*m))]};
+const y0=Math.floor(H*.3),RN=W*(H-y0),dark=new Uint8Array(n),sd=new Float32Array(n),hist=[];
+for(let y=y0;y<H;y++)for(let x=0;x<W;x++){const i=y*W+x,m=stat(x,y,7)[0],s=stat(x,y,2)[1];dark[i]=g[i]<m-18?1:0;sd[i]=s;hist.push(s)}
+hist.sort((a,b)=>a-b);const med=hist[hist.length>>1],thr=Math.min(4,med*.4),smooth=new Uint8Array(n);
+for(let i=y0*W;i<n;i++)smooth[i]=(sd[i]<thr&&med>3)?1:0;
+const mi=a=>{const I=new Int32Array(w1*(H+1));for(let y=0;y<H;y++){let r=0;for(let x=0;x<W;x++){r+=a[y*W+x];I[(y+1)*w1+x+1]=I[y*w1+x+1]+r}}return I};
+const bc=(I,x,y,k)=>{const a=Math.max(0,x-k),b=Math.max(0,y-k),c=Math.min(W,x+k+1),e=Math.min(H,y+k+1);return[I[e*w1+c]-I[b*w1+c]-I[e*w1+a]+I[b*w1+a],(c-a)*(e-b)]};
+const erode=(a,k)=>{const I=mi(a),o=new Uint8Array(n);for(let y=y0;y<H;y++)for(let x=0;x<W;x++){const t=bc(I,x,y,k);o[y*W+x]=t[0]===t[1]?1:0}return o};
+const dilate=(a,k)=>{const I=mi(a),o=new Uint8Array(n);for(let y=y0;y<H;y++)for(let x=0;x<W;x++)o[y*W+x]=bc(I,x,y,k)[0]>0?1:0;return o};
+const sum=a=>{let s=0;for(let i=0;i<n;i++)s+=a[i];return s};
+function comp(a){const seen=new Uint8Array(n);let best={area:0,x0:0,y0:y0,x1:1,y1:y0+1};for(let s0=y0*W;s0<n;s0++){if(!a[s0]||seen[s0])continue;const st=[s0];seen[s0]=1;let area=0,x0=W,yy=H,x1=0,y1=0;while(st.length){const i=st.pop(),x=i%W,y=(i/W)|0;area++;if(x<x0)x0=x;if(x>x1)x1=x;if(y<yy)yy=y;if(y>y1)y1=y;if(x>0&&a[i-1]&&!seen[i-1]){seen[i-1]=1;st.push(i-1)}if(x<W-1&&a[i+1]&&!seen[i+1]){seen[i+1]=1;st.push(i+1)}if(y>y0&&a[i-W]&&!seen[i-W]){seen[i-W]=1;st.push(i-W)}if(y<H-1&&a[i+W]&&!seen[i+W]){seen[i+W]=1;st.push(i+W)}}if(area>best.area)best={area,x0,y0:yy,x1,y1}}return best}
+const blobO=dilate(erode(dark,2),2),thin=new Uint8Array(n);for(let i=y0*W;i<n;i++)thin[i]=dark[i]&&!blobO[i]?1:0;
+const bC=comp(blobO),tC=comp(dilate(thin,1)),wC=comp(dilate(erode(smooth,2),2));
+const cl=(v,a=0,b=1)=>Math.max(a,Math.min(b,v)),bw=bC.x1-bC.x0+1,bh=bC.y1-bC.y0+1,tw=tC.x1-tC.x0+1,th=tC.y1-tC.y0+1;
+const thinFrac=sum(thin)/RN,blobFrac=bC.area/RN,fill=bC.area/(bw*bh),waterFrac=wC.area/RN;
+let bm=0,bn=0,om=0,on=0;for(let i=y0*W;i<n;i++){if(blobO[i]){bm+=g[i];bn++}else if(!dark[i]){om+=g[i];on++}}
+const contrast=bn&&on?cl((om/on-bm/bn)/50):0,len=Math.max(tw,th)/Math.min(W,H-y0),tfill=tC.area/(tw*th);
+const sig={crack:cl(thinFrac/.025)*.5+cl(len/.6)*.35+(tfill<.4?.15:0),pothole:cl(blobFrac/.035)*cl(fill/.5)*(.4+.6*contrast),water:cl(waterFrac/.12)*cl((med-3)/5)};
+const rank=Object.entries(sig).sort((a,b)=>b[1]-a[1]),key=rank[0][0],certain=rank[0][1]>=.3&&rank[0][1]-rank[1][1]>=.08;
+const cov=key==='crack'?thinFrac/.06:key==='pothole'?blobFrac/.12:waterFrac/.4,sev=cov<.2?'Low':cov<.45?'Medium':cov<.75?'High':'Critical';
+const c0={crack:tC,pothole:bC,water:wC}[key],T={crack:['Road Crack Detected','Thin, branching dark line patterns consistent with surface cracking were found in the road area.'],pothole:['Pothole Detected','A compact dark depression consistent with a pothole was found in the road area.'],water:['Water Stagnation Detected','A large, smooth, low-texture region consistent with standing water was found on the road surface.']}[key];
+return{key,type:T[0],desc:T[1],sev,certain,status:'Pending Inspection',priority:{Low:'Priority 4 – routine check',Medium:'Priority 3 – inspect within a week',High:'Priority 2 – inspect within 48 hours',Critical:'Priority 1 – inspect immediately'}[sev],time:new Date(),sig:Object.fromEntries(Object.entries(sig).map(e=>[e[0],Math.round(e[1]*100)])),box:{x:c0.x0/W,y:c0.y0/H,w:(c0.x1-c0.x0+1)/W,h:(c0.y1-c0.y0+1)/H}}}
+function paintRes(){const cv=$('#rc');if(!cv||!res)return;const im=img.el,w=640,h=Math.round(w*im.naturalHeight/im.naturalWidth);cv.width=w;cv.height=h;const c=cv.getContext('2d');c.drawImage(im,0,0,w,h);const b=res.box,col={crack:'#FF9F1C',pothole:'#FF4D8D',water:'#4CC9F0'}[res.key];if(b&&col){const x=b.x*w,y=b.y*h;c.fillStyle=col+'33';c.fillRect(x,y,b.w*w,b.h*h);c.strokeStyle=col;c.lineWidth=3;c.setLineDash([10,6]);c.strokeRect(x,y,b.w*w,b.h*h);c.setLineDash([]);c.font='bold 16px Segoe UI,sans-serif';const t=res.type.replace(' Detected','');c.fillStyle=col;c.fillRect(x,Math.max(0,y-24),c.measureText(t).width+16,24);c.fillStyle='#000';c.fillText(t,x+8,Math.max(17,y-7))}setTimeout(()=>document.querySelectorAll('#rs [data-w]').forEach(e=>e.style.width=e.dataset.w+'%'),50)}
+const PRI={Low:'Priority 4 – routine check',Medium:'Priority 3 – inspect within a week',High:'Priority 2 – inspect within 48 hours',Critical:'Priority 1 – inspect immediately'};
+/* ---- COMPLAINT REGISTRATION ---- */
+function saveC(){try{localStorage.setItem('rg_c',JSON.stringify(D.filter(d=>d.ai)))}catch(e){}}
+function thumb(){const e=img.el,k=Math.min(1,360/Math.max(e.naturalWidth,e.naturalHeight)),c=document.createElement('canvas');c.width=Math.round(e.naturalWidth*k);c.height=Math.round(e.naturalHeight*k);c.getContext('2d').drawImage(e,0,0,c.width,c.height);return c.toDataURL('image/jpeg',.7)}
+function register(){if(!res||res.key==='none'||res.source!=='gemini'||(img&&img.regId))return;
+const F={type:{water:'Waterlogging',crack:'Road Crack',pothole:'Pothole',none:'Reported Issue'}[res.key],loc:loc.trim()||'Location not provided',sev:res.sev,date:new Date().toISOString().slice(0,10),desc:res.desc||'Complaint registered from an uploaded image.',img:thumb(),ai:res.source,status:'Pending'};
+let d=img.regId&&byId(img.regId);if(d)Object.assign(d,F);else{d={id:'RG-'+(Math.max(...D.map(x=>+x.id.slice(3)))+1),x:25+Math.random()*50,y:25+Math.random()*50,...F};D.unshift(d);img.regId=d.id}
+res.regId=d.id;saveC();unread=true;drawNotif();toast('Complaint '+d.id+' registered');if(res.sev==='Critical'&&prefs.n_crit)toast('Critical complaint received')}
+/* ---- GEMINI VISION ---- */
+const GEMINI_BACKUP_MODEL='gemini-3.5-flash-lite';
+const wait=(ms)=>new Promise(resolve=>setTimeout(resolve,ms));
+async function callGemini(model,parts,config={}){
+ const url='https://generativelanguage.googleapis.com/v1beta/models/'+encodeURIComponent(model)+':generateContent';
+ // One bounded retry for temporary 503 overload. Avoid repeated calls that can consume free-tier quota.
+ for(let attempt=0;attempt<2;attempt++){
+  let response,payload={};
+  try{
+   const controller=new AbortController();
+   const timeout=setTimeout(()=>controller.abort(),20000);
+   try{
+    response=await fetch(url,{method:'POST',headers:{'Content-Type':'application/json','x-goog-api-key':prefs.gkey},body:JSON.stringify({contents:[{parts}],generationConfig:config}),signal:controller.signal});
+    payload=await response.json().catch(()=>({}));
+   }finally{clearTimeout(timeout)}
+  }catch(e){throw new Error('Network error: '+(e&&e.message?e.message:'Could not reach Google Gemini API.'))}
+  if(response.ok)return payload;
+  const detail=payload?.error?.message||response.statusText||'Unknown API error';
+  if(response.status===503&&attempt===0){await wait(1800);continue;}
+  const err=new Error('HTTP '+response.status+' · '+detail);err.status=response.status;throw err;
+ }
+ throw new Error('Gemini service remained unavailable after one retry.');
+}
+async function geminiAnalyze(){
+ const el=img.el,k=Math.min(1,1024/Math.max(el.naturalWidth,el.naturalHeight)),c=document.createElement('canvas');c.width=Math.max(1,Math.round(el.naturalWidth*k));c.height=Math.max(1,Math.round(el.naturalHeight*k));c.getContext('2d',{alpha:false}).drawImage(el,0,0,c.width,c.height);
+ const b64=c.toDataURL('image/jpeg',.78).split(',')[1];
+ const prompt=`Inspect this road photo. Score these independently from 0-100:
+- pothole: a real cavity with missing pavement, depth or broken edges; not a stain, shadow or repair.
+- road_crack: narrow lines/network cracks on otherwise intact pavement; not the edge of a pothole.
+- water_stagnation: a visible pool/flood on the road, ideally with reflections, ripples or a clear water edge; wet-looking dark asphalt alone is not enough.
+Ignore shadows, oil, patches, markings, drains, leaves and dirt. If this is not a road or no defect is visible, set all scores below 20 and primary="none". A water-filled pothole can score for both; choose water only if the pool is the main visible issue.
+Severity: Low=minor, Medium=limited, High=large/deep, Critical=immediate driving danger.
+Return ONLY JSON: {"scores":{"pothole":0-100,"road_crack":0-100,"water_stagnation":0-100},"primary":"pothole|road_crack|water_stagnation|none","severity":"Low|Medium|High|Critical","confidence":0-1,"summary":"one sentence","reasoning":"one sentence of visual evidence","bbox":[ymin,xmin,ymax,xmax] on 0-1000 scale, or null}.`;;
+ const parts=[{text:prompt},{inline_data:{mime_type:'image/jpeg',data:b64}}];
+ const primary=prefs.gmodel||'gemini-3.8-flash';let usedModel=primary,payload;
+ try{payload=await callGemini(primary,parts,{temperature:0,responseMimeType:'application/json'});}
+ catch(e){
+  if(e.status!==503)throw e;
+  try{payload=await callGemini(GEMINI_BACKUP_MODEL,parts,{temperature:0,responseMimeType:'application/json'});usedModel=GEMINI_BACKUP_MODEL;}
+  catch(backupError){throw new Error('Primary model '+primary+' failed: '+e.message+' Backup model '+GEMINI_BACKUP_MODEL+' also failed: '+backupError.message+' Check which models are enabled for your Free tier in AI Studio.');}
+ }
+ const txt=((((payload.candidates||[])[0]||{}).content||{}).parts||[]).map(p=>p.text||'').join('');
+ if(!txt)throw new Error('Gemini returned no answer (the image may have been blocked by its safety filters)');
+ let o;try{o=JSON.parse(txt.replace(/```json|```/g,'').trim())}catch(_){throw new Error('Gemini returned invalid JSON. Try another image or model.')}if(!o||!o.scores||!['pothole','road_crack','water_stagnation','none'].includes(o.primary))throw new Error('Gemini response did not match the expected road-inspection format.');const S=o.scores,s3={crack:Number(S.road_crack)||0,pothole:Number(S.pothole)||0,water:Number(S.water_stagnation)||0};if(Object.values(s3).some(v=>!Number.isFinite(v)||v<0||v>100))throw new Error('Gemini returned invalid detection scores.');const rank=Object.entries(s3).sort((a,b)=>b[1]-a[1]);
+ let key=rank[0][1]<25?'none':rank[0][0];const mk={pothole:'pothole',road_crack:'crack',water_stagnation:'water'}[o.primary];if(key!=='none'&&mk&&s3[mk]>=rank[0][1]-10)key=mk;
+ const sev=SEV.includes(o.severity)?o.severity:'Medium',nm={crack:'Road crack',pothole:'Pothole',water:'Water stagnation'};
+ let box=null;if(Array.isArray(o.bbox)&&o.bbox.length===4&&key!=='none'){const q=o.bbox.map(Number);if(q.every(isFinite)&&q[2]>q[0]&&q[3]>q[1])box={x:q[1]/1000,y:q[0]/1000,w:(q[3]-q[1])/1000,h:(q[2]-q[0])/1000}}
+ const conf=typeof o.confidence==='number'?Math.max(0,Math.min(1,o.confidence)):null;
+ return{source:'gemini',model:usedModel,key,type:{crack:'Road Crack Detected',pothole:'Pothole Detected',water:'Water Stagnation Detected',none:'No Road Defect Detected'}[key],desc:o.summary||'',why:o.reasoning||'',sev:key==='none'?'Low':sev,conf,certain:conf==null||conf>=.5,sig:{crack:Math.round(s3.crack),pothole:Math.round(s3.pothole),water:Math.round(s3.water)},also:key==='none'?[]:rank.filter(e=>e[0]!==key&&e[1]>=40).map(e=>nm[e[0]]),status:key==='none'?'No action needed':'Pending Inspection',priority:key==='none'?'None':PRI[sev],time:new Date(),box}
+}
+const gchip=()=>prefs.gkey?'<div class="row" style="margin:-10px 0 16px"><span class="b" style="--c:#FFC931">API key saved · connection can be checked in Settings</span></div>':'<div class="row" style="margin:-10px 0 16px"><span class="b" style="--c:#FF9F1C">Gemini key required</span><button class="btn g sm" data-a="go" data-v="settings">Add Gemini API key</button></div>';
+
+function setFile(f){if(!f)return;if(!/^image\/(jpeg|png|webp)$/.test(f.type))return toast('Unsupported file. Use JPG, JPEG, PNG or WEBP.');if(f.size>10485760)return toast('File is larger than 10 MB. Choose a smaller image.');
+const rd=new FileReader();rd.onload=()=>{const el=new Image();el.onload=()=>{img={url:rd.result,name:f.name,size:f.size,el};ana='idle';res=null;drawUp();toast('Image ready for analysis')};el.src=rd.result};rd.readAsDataURL(f)}
+async function runAnalysis(){
+ if(!prefs.gkey){toast('Add your Gemini API key in Settings first');page='settings';render();return}
+ ana='scan';analysisError='';prog=55;res=null;drawUp();
+ try{
+  const result=await geminiAnalyze();
+  res=result;prog=100;ana='done';drawUp();
+  toast('Gemini analysis complete. Please review the result.');
+ }catch(e){
+  analysisError=e&&e.message?e.message:'Unknown Gemini API error';
+  ana='error';drawUp();toast('Gemini analysis failed — no complaint was created');
+ }
+}
+async function testGemini(){
+ const out=$('#gtestout');
+ if(!prefs.gkey){if(out)out.textContent='No API key is saved. Paste your key in the password field and press Save first.';return}
+ const model=prefs.gmodel||'gemini-3.8-flash';
+ if(out)out.textContent='Checking API key and model access…';
+ try{
+  const controller=new AbortController(),timeout=setTimeout(()=>controller.abort(),10000);
+  let response,payload={};
+  try{
+   response=await fetch('https://generativelanguage.googleapis.com/v1beta/models/'+encodeURIComponent(model),{
+    method:'GET',headers:{'x-goog-api-key':prefs.gkey},signal:controller.signal
+   });
+   payload=await response.json().catch(()=>({}));
+  }finally{clearTimeout(timeout)}
+  if(!response.ok){
+   const detail=payload?.error?.message||response.statusText||'Unknown API error';
+   const err=new Error('HTTP '+response.status+' · '+detail);err.status=response.status;throw err;
+  }
+  const methods=payload.supportedGenerationMethods||[];
+  if(methods.length&&!methods.includes('generateContent'))throw new Error('This model does not support generateContent. Choose a Gemini Flash model that does.');
+  if(out)out.textContent='SUCCESS · API key accepted and model found: '+(payload.displayName||model)+'.\nImage analysis is ready. This quick check does not use an image-generation request.';
+  toast('Gemini API key verified');
+ }catch(error){
+  const message=error&&error.name==='AbortError'?'Request timed out after 10 seconds. Check your connection and try again.':(error&&error.message?error.message:String(error));
+  const hint=message.includes('HTTP 400')?'Check the model ID and request configuration.':message.includes('HTTP 401')?'The API key was not accepted. Check that it is copied completely.':message.includes('HTTP 403')?'This project or key may not have access to the selected model. Check AI Studio permissions and quota.':message.includes('HTTP 404')?'The selected model ID was not found. Check the exact model name available in AI Studio.':message.includes('HTTP 429')?'The project may have reached its request quota or rate limit.':message.includes('HTTP 503')?'Google reports temporary service overload. Try again later.':'';
+  if(out)out.textContent='FAILED · '+message+(hint?'\nNext step: '+hint:'\nCheck the message above. Do not share your API key.');
+  toast('Gemini connection test failed');
+ }
+}
+/* ---- ACTIONS ---- */
+const setSt=(id,s)=>{byId(id).status=s;saveC();closeM();render();drawNotif();toast(`${id} marked as ${s}`)};
+const A={
+go(v){page=v;$('#side').classList.remove('open');closeM();$('#nd').classList.remove('open');render();scrollTo({top:0,behavior:'smooth'})},
+menu(){$('#side').classList.toggle('open')},notif(){unread=false;drawNotif();$('#nd').classList.toggle('open')},clear(){unread=false;drawNotif();toast('Notifications marked as read')},
+view(v){$('#nd').classList.remove('open');detail(v)},close:closeM,rev:v=>setSt(v,'Reviewed'),res:v=>setSt(v,'Resolved'),
+tab(v){tab=v;drawAl()},pick(v){sel=v;drawMon()},browse(){$('#file').value='';$('#file').click()},
+rm(){img=null;res=null;ana='idle';analysisError='';loc='';drawUp()},analyze(){runAnalysis()},retry(){runAnalysis()},confirm(){register();drawUp()},reject(){res=null;ana='idle';drawUp();toast('Detection rejected. No complaint was created.')},
+report(){modal(`<div class="row sp"><h2>Report preview</h2><button class="ib" data-a="close" aria-label="Close">${ic('x')}</button></div><span class="demo" style="margin:10px 0">AI-GENERATED – NOT A CERTIFIED INSPECTION</span><pre style="white-space:pre-wrap;background:var(--bg2);padding:14px;border-radius:12px;margin:12px 0;font:12.5px/1.6 Consolas,monospace;color:var(--tx2)">${reportTxt()}</pre><div class="row" style="justify-content:flex-end"><button class="btn g" data-a="dlr">${ic('dl',16)} Download report</button></div>`)},
+dlr(){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([reportTxt()],{type:'text/plain'}));a.download='roadguard-demo-report.txt';a.click();toast('Report downloaded')},
+
+road(){modal(`<div class="row sp"><h2>CCTV roadmap</h2><button class="ib" data-a="close" aria-label="Close">${ic('x')}</button></div><p class="mut" style="margin:10px 0">Planned for a future version – none of this is available yet.</p><div class="kv"><span>Phase 1</span><span>Image upload analysis (this prototype)</span></div><div class="kv"><span>Phase 2</span><span>Real AI vision model integration</span></div><div class="kv"><span>Phase 3</span><span>CCTV network connection and continuous monitoring</span></div><div class="kv"><span>Phase 4</span><span>Location-based alerts to concerned authorities</span></div>`)},
+cam(v){const c=CAMS.find(x=>x[0]===v);modal(`<div class="row sp"><h2>${c[0]} · ${c[1]}</h2><button class="ib" data-a="close" aria-label="Close">${ic('x')}</button></div><div class="kv"><span>Connection</span><span>Not connected</span></div><div class="kv"><span>Monitoring</span><span>Inactive</span></div><div class="kv"><span>Note</span><span>Placeholder camera. Live CCTV integration is planned for a future version of RoadGuard AI.</span></div>`)},
+tog(v){prefs[v]=!prefs[v];render();if(v==='n_push')drawNotif();toast('Preference updated')},
+save(){prefs.name=$('#f1').value.trim()||prefs.name;prefs.email=$('#f2').value.trim()||prefs.email;$('#pn').textContent=prefs.name;render();toast('Profile saved')},
+theme(v){document.body.classList.toggle('midnight',v==='midnight');render();toast('Theme applied')},
+export(){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(D,null,2)],{type:'application/json'}));a.download='roadguard-sample-data.json';a.click();toast('Sample data exported')},
+reset(){D=SEED.map(a=>({id:a[0],type:a[1],loc:a[2],sev:a[3],date:a[4],status:a[5],x:a[6],y:a[7],desc:a[8]}));try{localStorage.removeItem('rg_c')}catch(e){}unread=true;drawNotif();toast('Demo data reset')},gsave(){prefs.gkey=$('#g1').value.trim();prefs.gmodel=$('#g2').value.trim()||'gemini-3.8-flash';try{localStorage.setItem('rg_g',JSON.stringify([prefs.gkey,prefs.gmodel]))}catch(e){}render();toast(prefs.gkey?'Gemini key saved on this device':'Key cleared')},gtest(){testGemini()},gclear(){prefs.gkey='';try{localStorage.removeItem('rg_g')}catch(e){}render();toast('Gemini key removed')}};
+document.addEventListener('click',e=>{if(!e.target.closest('#nd,#nb'))$('#nd').classList.remove('open');if(e.target.id==='ov')return closeM();
+const t=e.target.closest('[data-a]');if(!t||t.disabled)return;e.stopPropagation();A[t.dataset.a]&&A[t.dataset.a](t.dataset.v)});
+document.addEventListener('change',e=>{const c=e.target.dataset.c;if(c==='sf'){sevF=e.target.value;drawTable()}if(c==='lang'){prefs.lang=e.target.value;toast('Language set to '+e.target.value+' (demo)')}if(e.target.id==='ms'){ms=e.target.value;drawMon()}if(e.target.id==='file')setFile(e.target.files[0])});
+document.addEventListener('input',e=>{const i=e.target.id;if(i==='aq'){aq=e.target.value;drawAl()}if(i==='mq'){mq=e.target.value;drawMon()}if(i==='loc'){loc=e.target.value;const d=img&&img.regId&&byId(img.regId);if(d){d.loc=loc.trim()||'Location not provided';saveC()}}});
+document.addEventListener('dragover',e=>{if(e.target.closest('#zone')){e.preventDefault();$('#zone').classList.add('dr')}});
+document.addEventListener('dragleave',e=>{$('#zone')&&$('#zone').classList.remove('dr')});
+document.addEventListener('drop',e=>{if(e.target.closest('#zone')||e.target.closest('#up')){e.preventDefault();setFile(e.dataTransfer.files[0])}});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeM()});
+$('#gs').addEventListener('keydown',e=>{if(e.key==='Enter'){aq=e.target.value;page='alerts';tab='All';e.target.value='';render()}});
+/* ---- RENDER ---- */
+const NAV=[['dash','Dashboard','dashboard'],['analysis','Image Analysis','img'],['monitor','Road Monitoring','map'],['alerts','Alerts & Reports','bell'],['cctv','CCTV Monitoring','cam'],['settings','Settings','set']];
+NAV[0][2]='dash';
+function render(){$('#side').innerHTML=NAV.map(n=>`<button class="nv ${page===n[0]?'on':''}" data-a="go" data-v="${n[0]}">${ic(n[2])}${n[1]}</button>`).join('')+`<div class="side-foot"><b>Frontend prototype</b><br>Dashboard data is sample data. No CCTV or authority alerts are connected.</div>`;
+$('#view').innerHTML=P[page]();
+if(page==='dash'){drawTable();document.querySelectorAll('[data-n]').forEach(el=>{const to=+el.dataset.n,t0=performance.now();(function f(t){const k=Math.min(1,(t-t0)/900);el.textContent=Math.round(to*(1-Math.pow(1-k,3)));if(k<1)requestAnimationFrame(f)})(t0)});setTimeout(()=>document.querySelectorAll('[data-w]').forEach(b=>b.style.width=b.dataset.w+'%'),60);$('#sf').value=sevF}
+if(page==='analysis')drawUp();if(page==='monitor')drawMon();if(page==='alerts')drawAl();
+$('#nb').style.display=prefs.n_push?'':'none'}
+$('#lg').innerHTML=ic('shield',20);$('#si').innerHTML=ic('search',16);$('#bi').innerHTML=ic('bell');$('#menu').innerHTML=ic('menu');
+try{const g=JSON.parse(localStorage.getItem('rg_g')||'null');if(g){prefs.gkey=g[0];prefs.gmodel=['gemini-pro-latest','gemini-flash-latest'].includes(g[1])?'gemini-3.8-flash':(g[1]||'gemini-3.8-flash')}}catch(e){}
+try{D.unshift(...JSON.parse(localStorage.getItem('rg_c')||'[]'))}catch(e){}
+drawNotif();render();
+</script></body></html>
